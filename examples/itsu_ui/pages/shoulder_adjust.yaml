@@ -1,0 +1,55 @@
+page:
+  id: "shoulder_adjust"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.shoulder_adjust"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_adjust.confirm"
+      label: "text.empty"
+      layout:
+        x_percent: 37
+        y_percent: 40
+        width_percent: 12
+        height_percent: 25
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_adjust.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_adjust.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "shoulder_detecting"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_adjust.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

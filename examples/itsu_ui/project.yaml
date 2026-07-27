@@ -1,0 +1,39 @@
+bundle:
+  customer_name: "itsu-ui-sample"
+  customer_id: 1230263125
+  chair_profile_id: 1297040203
+  chair_profile_revision_min: 1
+  chair_profile_revision_max: 1
+  display_profile: "lcd_1024x600_landscape"
+  display_profile_id: 1024600
+  runtime_abi_min: 4
+  runtime_abi_max: 4
+  bundle_sequence: 1
+resources: "resources.yaml"
+theme: "theme.yaml"
+font: "font.ui.primary"
+pages:
+  - "pages/boot.yaml"
+  - "pages/shoulder_detecting.yaml"
+  - "pages/shoulder_adjust.yaml"
+  - "pages/home.yaml"
+  - "pages/selection.yaml"
+  - "pages/external_device.yaml"
+  - "pages/auto_1.yaml"
+  - "pages/auto_2.yaml"
+  - "pages/auto_3.yaml"
+  - "pages/auto_4.yaml"
+  - "pages/auto_5.yaml"
+  - "pages/auto_status.yaml"
+  - "pages/manual.yaml"
+  - "pages/air_pressure.yaml"
+  - "pages/sonic_60.yaml"
+  - "pages/sonic_70.yaml"
+  - "pages/sonic_80.yaml"
+  - "pages/sonic_90.yaml"
+  - "pages/sonic_100.yaml"
+  - "pages/settings_program.yaml"
+  - "pages/settings_chair.yaml"
+  - "pages/settings_language.yaml"
+  - "pages/settings_av.yaml"
+  - "pages/anti_trap.yaml"

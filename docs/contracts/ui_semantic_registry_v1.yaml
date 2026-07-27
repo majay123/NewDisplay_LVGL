@@ -1,0 +1,1543 @@
+# 按摩椅 HMI 公共语义注册表（Runtime ABI）
+#
+# 本文件只定义跨 UI Bundle、Runtime、ChairModelProfile 共享的“产品语义”。
+# 禁止出现 UART 对象号、字节偏移、位域、命令字或任何具体椅型参数。
+# 协议映射只能存在于已编译进 Runtime 的 ChairModelProfile 中。
+
+schema_version: 1
+registry_id: massage-chair-ui-semantic-registry
+registry_revision: 1
+status: frozen_for_runtime_abi
+
+compatibility:
+  ui_bundle_requires_registry_major: 1
+  additive_change: allowed_in_minor_revision
+  breaking_change: requires_new_major_registry_and_runtime_abi
+  removal_rule: never_remove_in_same_major
+  rename_rule: add_replacement_then_deprecate_old_path
+
+entry_defaults:
+  lifecycle: active
+  profile_support: optional
+  state_envelope: reported_value_with_quality_and_request_state
+
+# 语义类型是 Bundle ABI 的一部分。页面不得自行把字节、位或字符串猜成其他类型。
+value_types:
+  bool: { description: true_or_false }
+  uint8: { range: [0, 255] }
+  uint16: { range: [0, 65535] }
+  uint32: { range: [0, 4294967295] }
+  int16: { range: [-32768, 32767] }
+  enum: { description: closed_named_set_declared_by_entry }
+  bitset: { description: named_or_numeric_flags_without_protocol_bit_meaning }
+  string: { description: utf8_text_with_profile_or_runtime_length_limit }
+  string_list: { description: ordered_utf8_string_list }
+  uint16_list: { description: ordered_uint16_list }
+  rgb888: { description: 24_bit_srgb_color }
+  range_uint: { description: object_with_min_max_step_in_semantic_unit }
+  range_enum: { description: object_with_allowed_enum_values }
+  duration_ms: { unit: ms }
+  duration_s: { unit: s }
+  temperature_c: { unit: celsius }
+  position_percent: { unit: percent, range: [0, 100] }
+
+access_policies:
+  read_only: UI_can_read_only
+  read_with_action: UI_reads_reported_state_and_requests_the_declared_action
+  derived: Runtime_computes_value_and_UI_can_read_only
+  event_only: value_is_not_a_persistent_bindable_state
+
+exposure_levels:
+  customer_ui: may_be_referenced_by_a_signed_customer_UI_bundle
+  service_only: only_internal_maintenance_UI_may_reference
+  factory_only: only_factory_or_calibration_flow_may_reference
+  sensitive: prohibited_in_customer_UI_logs_screenshots_and_default_diagnostics
+
+component_types:
+  - text
+  - rich_text
+  - icon
+  - status_indicator
+  - toggle
+  - level_selector
+  - slider
+  - enum_selector
+  - progress
+  - timer
+  - image
+  - motion_control
+  - media_control
+  - list
+  - notification
+
+# 所有字段均使用 Runtime 状态信封：reported_value、quality、updated_at_ms、
+# source_revision、pending、desired_value、request_state、last_error。
+# quality/request_state 不是字段值的一部分；页面可通过标准组件读取它们。
+fields:
+  system.power.state:
+    value_type: enum
+    enum_values: [off, on, standby]
+    access: read_with_action
+    action_id: system.power.set
+    exposure: customer_ui
+    components: [status_indicator, toggle, text]
+    availability_policy: profile_capability_and_runtime_safety
+    description: 主控确认的整机电源状态。
+
+  system.mode:
+    value_type: enum
+    enum_values: [idle, manual, auto_program, paused, service]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text]
+    availability_policy: always_when_reported
+    description: 当前运行模式，不以当前页面或按钮选中态推断。
+
+  system.remaining_time_s:
+    value_type: uint32
+    unit: s
+    access: read_only
+    exposure: customer_ui
+    components: [timer, text, progress]
+    availability_policy: always_when_reported
+    description: 剩余运行时间；页面自行格式化为分钟和秒。
+
+  system.active_program_id:
+    value_type: uint16
+    access: read_only
+    exposure: customer_ui
+    components: [text, status_indicator]
+    availability_policy: profile_program_catalog
+    description: 当前已确认自动程序 ID；显示名称由 Program Catalog 解析。
+
+  fault.active_codes:
+    value_type: uint16_list
+    access: read_only
+    exposure: customer_ui
+    components: [list, notification, status_indicator]
+    availability_policy: always
+    description: 当前有效告警码列表；名称、严重度和动作限制由 Fault Catalog 解析。
+
+  fault.highest_severity:
+    value_type: enum
+    enum_values: [info, warning, error, critical]
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator, notification, text]
+    availability_policy: always
+    description: Runtime 按 Fault Catalog 从 active_codes 派生的最高严重度。
+
+  fault.shutdown_required:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator, notification]
+    availability_policy: always
+    description: 是否要求关机或停止当前动作。
+
+  fault.power_on_blocked:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator, notification]
+    availability_policy: always
+    description: 当前故障是否禁止开机。
+
+  fault.motion_inhibit:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator, notification]
+    availability_policy: always
+    description: Runtime 按 Fault Catalog 派生的运动类动作抑制标志。
+
+  shortcut.last_key:
+    value_type: uint8
+    access: read_only
+    exposure: service_only
+    components: [text, status_indicator]
+    availability_policy: profile_support
+    description: 最近一次快捷键原始键值，仅供维护诊断；业务动作通过 shortcut.received 事件传递。
+
+  shortcut.key_stuck:
+    value_type: bool
+    access: read_only
+    exposure: service_only
+    components: [status_indicator, notification]
+    availability_policy: profile_support
+    description: 快捷键卡键状态。
+
+  shortcut.indicator_mask:
+    value_type: bitset
+    access: read_only
+    exposure: service_only
+    components: [text, status_indicator]
+    availability_policy: profile_support
+    description: 快捷键区域指示灯的语义状态集合。
+
+  voice.language:
+    value_type: enum
+    enum_values: [profile_defined]
+    access: read_only
+    exposure: customer_ui
+    components: [text, enum_selector]
+    availability_policy: capability.voice
+    description: 主控语音当前语言。
+
+  voice.wake_word_id:
+    value_type: uint16
+    access: read_only
+    exposure: service_only
+    components: [text]
+    availability_policy: capability.voice
+    description: 当前唤醒词配置标识。
+
+  voice.audio_delay_ms:
+    value_type: duration_ms
+    unit: ms
+    access: read_only
+    exposure: service_only
+    components: [text]
+    availability_policy: capability.voice
+    description: 语音音频播放延迟；不得直接暴露为普通客户调参项。
+
+  voice.last_command_id:
+    value_type: uint16
+    access: read_only
+    exposure: service_only
+    components: [text, notification]
+    availability_policy: capability.voice
+    description: 最近收到的主控语音语义命令标识。
+
+  voice.last_broadcast_id:
+    value_type: uint16
+    access: read_only
+    exposure: service_only
+    components: [text]
+    availability_policy: capability.voice
+    description: 最近一次主控播报语选择标识。
+
+  upper_core.technique:
+    value_type: enum
+    enum_values: [profile_defined]
+    access: read_with_action
+    action_id: upper_core.set_technique
+    exposure: customer_ui
+    components: [enum_selector, text, icon]
+    availability_policy: capability.upper_core_and_runtime_safety
+    description: 机芯高层手法；具体可选项由 Program/Profile Catalog 给出。
+
+  upper_core.intensity:
+    value_type: uint8
+    access: read_with_action
+    action_id: upper_core.set_intensity
+    exposure: customer_ui
+    components: [level_selector, slider, text]
+    availability_policy: capability.upper_core_and_runtime_safety
+    range_field: ranges.upper_core.intensity
+    description: 机芯强度，不绑定 X/Y/Z 等底层电机字节。
+
+  upper_core.speed:
+    value_type: uint8
+    access: read_with_action
+    action_id: upper_core.set_speed
+    exposure: customer_ui
+    components: [level_selector, slider, text]
+    availability_policy: capability.upper_core_and_runtime_safety
+    range_field: ranges.upper_core.speed
+    description: 机芯手法速度。
+
+  upper_core.area:
+    value_type: enum
+    enum_values: [full, upper, middle, lower, profile_defined]
+    access: read_with_action
+    action_id: upper_core.set_area
+    exposure: customer_ui
+    components: [enum_selector, text, image]
+    availability_policy: capability.upper_core_and_runtime_safety
+    description: 用户可选择的按摩区域；坐标轨迹不直接暴露。
+
+  upper_core.scan_state:
+    value_type: enum
+    enum_values: [idle, scanning, paused, completed, failed]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text, progress]
+    availability_policy: capability.upper_core
+    description: 扫描/肩部检测的高层执行状态。
+
+  upper_core.position_percent:
+    value_type: position_percent
+    unit: percent
+    access: read_only
+    exposure: service_only
+    components: [progress, text]
+    availability_policy: capability.upper_core
+    description: 由 Profile 将物理位置归一化后的维护诊断位置；不是原始计数。
+
+  lower_core.board_angle_deg:
+    value_type: int16
+    unit: degree
+    access: read_only
+    exposure: service_only
+    components: [text, progress]
+    availability_policy: capability.lower_core
+    description: 小腿板角度的维护诊断语义值。
+
+  posture.backrest.position_percent:
+    value_type: position_percent
+    unit: percent
+    access: read_only
+    exposure: customer_ui
+    components: [progress, image, text]
+    availability_policy: capability.posture.backrest
+    description: 靠背位置的归一化确认值。
+
+  posture.backrest.motion_state:
+    value_type: enum
+    enum_values: [stopped, moving_up, moving_down, blocked, fault]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, image, text]
+    availability_policy: capability.posture.backrest
+    description: 靠背真实运动状态。
+
+  posture.legrest.position_percent:
+    value_type: position_percent
+    unit: percent
+    access: read_only
+    exposure: customer_ui
+    components: [progress, image, text]
+    availability_policy: capability.posture.legrest
+    description: 小腿位置的归一化确认值。
+
+  posture.legrest.motion_state:
+    value_type: enum
+    enum_values: [stopped, extending, retracting, blocked, fault]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, image, text]
+    availability_policy: capability.posture.legrest
+    description: 小腿真实运动状态。
+
+  posture.zero_gravity.state:
+    value_type: enum
+    enum_values: [inactive, entering, active, leaving, blocked, fault]
+    access: read_with_action
+    action_id: posture.zero_gravity.trigger
+    exposure: customer_ui
+    components: [status_indicator, toggle, text]
+    availability_policy: capability.posture.zero_gravity_and_runtime_safety
+    description: 零重力姿态状态；触发成功必须由状态回显确认。
+
+  anti_pinching.active:
+    value_type: bool
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, notification]
+    availability_policy: profile_support
+    description: 防夹保护当前是否生效。
+
+  anti_pinching.zone:
+    value_type: enum
+    enum_values: [none, backrest, legrest, side_panel, profile_defined]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text]
+    availability_policy: profile_support
+    description: 当前触发防夹的高层区域。
+
+  anti_pinching.motion_inhibit:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator, notification]
+    availability_policy: always
+    description: Runtime 计算出的姿态/机芯运动互锁标志。
+
+  auxiliary.rollers.leg.level:
+    value_type: uint8
+    access: read_with_action
+    action_id: auxiliary.rollers.leg.set_level
+    exposure: customer_ui
+    components: [level_selector, slider, text]
+    availability_policy: capability.auxiliary.rollers.leg_and_runtime_safety
+    range_field: ranges.auxiliary.rollers.leg.level
+    description: 腿部滚轮高层强度。
+
+  auxiliary.rollers.foot.level:
+    value_type: uint8
+    access: read_with_action
+    action_id: auxiliary.rollers.foot.set_level
+    exposure: customer_ui
+    components: [level_selector, slider, text]
+    availability_policy: capability.auxiliary.rollers.foot_and_runtime_safety
+    range_field: ranges.auxiliary.rollers.foot.level
+    description: 脚部滚轮高层强度。
+
+  auxiliary.heating.core.state:
+    value_type: enum
+    enum_values: [off, on, heating, fault]
+    access: read_with_action
+    action_id: auxiliary.heating.core.set_state
+    exposure: customer_ui
+    components: [toggle, status_indicator, text]
+    availability_policy: capability.auxiliary.heating.core_and_runtime_safety
+    description: 按摩头加热工作控制状态；不能用加热 IO 状态替代。
+
+  auxiliary.heating.core.temperature_left_c:
+    value_type: temperature_c
+    unit: celsius
+    access: read_only
+    exposure: customer_ui
+    components: [text, status_indicator]
+    availability_policy: capability.auxiliary.heating.core
+    description: 左按摩头温度；Profile 负责原始 ADC 到摄氏度的转换或声明不可用。
+
+  auxiliary.heating.core.temperature_right_c:
+    value_type: temperature_c
+    unit: celsius
+    access: read_only
+    exposure: customer_ui
+    components: [text, status_indicator]
+    availability_policy: capability.auxiliary.heating.core
+    description: 右按摩头温度；Profile 负责原始 ADC 到摄氏度的转换或声明不可用。
+
+  auxiliary.heating.leg.level:
+    value_type: uint8
+    access: read_with_action
+    action_id: auxiliary.heating.leg.set_level
+    exposure: customer_ui
+    components: [level_selector, toggle, text]
+    availability_policy: capability.auxiliary.heating.leg_and_runtime_safety
+    range_field: ranges.auxiliary.heating.leg.level
+    description: 腿部加热高层档位。
+
+  auxiliary.heating.foot.level:
+    value_type: uint8
+    access: read_with_action
+    action_id: auxiliary.heating.foot.set_level
+    exposure: customer_ui
+    components: [level_selector, toggle, text]
+    availability_policy: capability.auxiliary.heating.foot_and_runtime_safety
+    range_field: ranges.auxiliary.heating.foot.level
+    description: 脚部加热高层档位。
+
+  lighting.enabled:
+    value_type: bool
+    access: read_with_action
+    action_id: lighting.set_enabled
+    exposure: customer_ui
+    components: [toggle, status_indicator]
+    availability_policy: capability.lighting
+    description: 氛围灯总开关。
+
+  lighting.color:
+    value_type: rgb888
+    access: read_with_action
+    action_id: lighting.set_color
+    exposure: customer_ui
+    components: [image, text]
+    availability_policy: capability.lighting.color
+    description: 语义 RGB 颜色，不暴露 LED 驱动通道或 PWM 值。
+
+  lighting.effect:
+    value_type: enum
+    enum_values: [static, breathing, cycle, profile_defined]
+    access: read_with_action
+    action_id: lighting.set_effect
+    exposure: customer_ui
+    components: [enum_selector, text]
+    availability_policy: capability.lighting.effect
+    description: 灯光效果。
+
+  side_panel.left.motion_state:
+    value_type: enum
+    enum_values: [stopped, opening, closing, blocked, fault]
+    access: read_only
+    exposure: service_only
+    components: [status_indicator, text]
+    availability_policy: capability.side_panel.left
+    description: 左侧板运动维护状态。
+
+  side_panel.right.motion_state:
+    value_type: enum
+    enum_values: [stopped, opening, closing, blocked, fault]
+    access: read_only
+    exposure: service_only
+    components: [status_indicator, text]
+    availability_policy: capability.side_panel.right
+    description: 右侧板运动维护状态。
+
+  side_panel.left.position_percent:
+    value_type: position_percent
+    unit: percent
+    access: read_only
+    exposure: service_only
+    components: [progress, text]
+    availability_policy: capability.side_panel.left
+    description: 左侧板归一化位置。
+
+  side_panel.right.position_percent:
+    value_type: position_percent
+    unit: percent
+    access: read_only
+    exposure: service_only
+    components: [progress, text]
+    availability_policy: capability.side_panel.right
+    description: 右侧板归一化位置。
+
+  audio.bluetooth.connection_state:
+    value_type: enum
+    enum_values: [off, disconnected, pairing, connected, error]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text, icon]
+    availability_policy: capability.audio.bluetooth
+    description: 蓝牙音频连接状态。
+
+  audio.source:
+    value_type: enum
+    enum_values: [bluetooth, local_storage, aux, profile_defined]
+    access: read_with_action
+    action_id: audio.set_source
+    exposure: customer_ui
+    components: [enum_selector, media_control, text]
+    availability_policy: capability.audio.source_control
+    description: 当前音源。
+
+  audio.player.state:
+    value_type: enum
+    enum_values: [stopped, playing, paused, buffering, error]
+    access: read_only
+    exposure: customer_ui
+    components: [media_control, status_indicator, text]
+    availability_policy: capability.audio.player
+    description: 当前播放状态。
+
+  audio.player.mode:
+    value_type: enum
+    enum_values: [sequence, repeat_one, repeat_all, shuffle, profile_defined]
+    access: read_with_action
+    action_id: audio.player.set_mode
+    exposure: customer_ui
+    components: [enum_selector, media_control, text]
+    availability_policy: capability.audio.player
+    description: 播放模式。
+
+  audio.track.index:
+    value_type: uint16
+    access: read_only
+    exposure: customer_ui
+    components: [text, media_control]
+    availability_policy: capability.audio.player
+    description: 当前曲目编号。
+
+  audio.track.count:
+    value_type: uint16
+    access: read_only
+    exposure: customer_ui
+    components: [text, media_control]
+    availability_policy: capability.audio.player
+    description: 曲目总数。
+
+  audio.track.duration_ms:
+    value_type: duration_ms
+    unit: ms
+    access: read_only
+    exposure: customer_ui
+    components: [timer, progress, text]
+    availability_policy: capability.audio.player
+    description: 曲目总时长。
+
+  audio.track.position_ms:
+    value_type: duration_ms
+    unit: ms
+    access: read_only
+    exposure: customer_ui
+    components: [timer, progress, text]
+    availability_policy: capability.audio.player
+    description: 当前已播放时长。
+
+  audio.volume.channel_1:
+    value_type: uint8
+    access: read_with_action
+    action_id: audio.volume.set_channel
+    exposure: customer_ui
+    components: [slider, level_selector, text]
+    availability_policy: capability.audio.volume.channel_1
+    range_field: ranges.audio.volume.channel_1
+    description: 音频通道 1 音量；具体扬声器名称由椅型 Profile 定义。
+
+  audio.volume.channel_2:
+    value_type: uint8
+    access: read_with_action
+    action_id: audio.volume.set_channel
+    exposure: customer_ui
+    components: [slider, level_selector, text]
+    availability_policy: capability.audio.volume.channel_2
+    range_field: ranges.audio.volume.channel_2
+    description: 音频通道 2 音量。
+
+  audio.volume.channel_3:
+    value_type: uint8
+    access: read_with_action
+    action_id: audio.volume.set_channel
+    exposure: customer_ui
+    components: [slider, level_selector, text]
+    availability_policy: capability.audio.volume.channel_3
+    range_field: ranges.audio.volume.channel_3
+    description: 音频通道 3 音量。
+
+  audio.volume.channel_4:
+    value_type: uint8
+    access: read_with_action
+    action_id: audio.volume.set_channel
+    exposure: customer_ui
+    components: [slider, level_selector, text]
+    availability_policy: capability.audio.volume.channel_4
+    range_field: ranges.audio.volume.channel_4
+    description: 音频通道 4 音量。
+
+  audio.bluetooth.name:
+    value_type: string
+    access: read_only
+    exposure: customer_ui
+    components: [text]
+    availability_policy: capability.audio.bluetooth
+    description: 可显示的蓝牙名称。
+
+  audio.bluetooth.address:
+    value_type: string
+    access: read_only
+    exposure: sensitive
+    components: [text]
+    availability_policy: capability.audio.bluetooth
+    description: 蓝牙地址；默认禁止普通 UI、日志和截图输出。
+
+  audio.bluetooth.pin:
+    value_type: string
+    access: read_only
+    exposure: sensitive
+    components: [text]
+    availability_policy: capability.audio.bluetooth
+    description: 蓝牙配对 PIN；默认禁止普通 UI、日志和截图输出。
+
+  ai.runtime_state:
+    value_type: enum
+    enum_values: [offline, booting, ready, busy, error, profile_defined]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text, icon]
+    availability_policy: capability.ai
+    description: AI 模块高层运行状态。
+
+  ai.wifi_state:
+    value_type: enum
+    enum_values: [off, disconnected, connecting, connected, error]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text, icon]
+    availability_policy: capability.ai.wifi
+    description: AI 模块网络状态。
+
+  ai.voice_state:
+    value_type: enum
+    enum_values: [idle, listening, processing, speaking, error]
+    access: read_only
+    exposure: customer_ui
+    components: [status_indicator, text, icon]
+    availability_policy: capability.ai.voice
+    description: AI 模块语音交互状态。
+
+  ai.interaction_language:
+    value_type: enum
+    enum_values: [profile_defined]
+    access: read_only
+    exposure: customer_ui
+    components: [text]
+    availability_policy: capability.ai
+    description: AI 交互语言。
+
+  ai.fault_flags:
+    value_type: bitset
+    access: read_only
+    exposure: service_only
+    components: [status_indicator, text, notification]
+    availability_policy: capability.ai
+    description: AI 模块、麦克风、蓝牙和音频输出异常语义集合。
+
+  ai.software_version:
+    value_type: string
+    access: read_only
+    exposure: service_only
+    components: [text]
+    availability_policy: capability.ai
+    description: AI 模块软件版本。
+
+  ai.user_id:
+    value_type: string
+    access: read_only
+    exposure: sensitive
+    components: [text]
+    availability_policy: capability.ai
+    description: AI 用户标识；默认禁止普通 UI、日志和截图输出。
+
+  capability.upper_core:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否具备机芯高层按摩能力。
+
+  capability.posture.backrest:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持靠背运动。
+
+  capability.posture.legrest:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持小腿运动。
+
+  capability.posture.zero_gravity:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持零重力姿态。
+
+  capability.auxiliary.heating.core:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持按摩头加热。
+
+  capability.auxiliary.heating.leg:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持腿部加热。
+
+  capability.auxiliary.heating.foot:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持脚部加热。
+
+  capability.auxiliary.rollers.leg:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持腿部滚轮。
+
+  capability.auxiliary.rollers.foot:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持脚部滚轮。
+
+  capability.audio.bluetooth:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持蓝牙音频。
+
+  capability.ai:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持 AI 模块。
+
+  capability.side_panel.left:
+    value_type: bool
+    access: derived
+    exposure: service_only
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持左侧板机构。
+
+  capability.side_panel.right:
+    value_type: bool
+    access: derived
+    exposure: service_only
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持右侧板机构。
+
+  capability.voice:
+    value_type: bool
+    access: derived
+    exposure: service_only
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持主控语音模块。
+
+  capability.lower_core:
+    value_type: bool
+    access: derived
+    exposure: service_only
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持小腿控制域。
+
+  capability.lighting:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持氛围灯。
+
+  capability.lighting.color:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持氛围灯颜色控制。
+
+  capability.lighting.effect:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持氛围灯效果控制。
+
+  capability.audio.source_control:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持音源切换。
+
+  capability.audio.player:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持播放器控制。
+
+  capability.audio.volume.channel_1:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持音频通道 1 音量控制。
+
+  capability.audio.volume.channel_2:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持音频通道 2 音量控制。
+
+  capability.audio.volume.channel_3:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持音频通道 3 音量控制。
+
+  capability.audio.volume.channel_4:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持音频通道 4 音量控制。
+
+  capability.ai.wifi:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持 AI 网络状态。
+
+  capability.ai.voice:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: 椅型是否支持 AI 语音交互状态。
+
+  availability.posture.motion:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 根据能力、状态质量、故障、防夹和安全规则计算的总姿态运动许可。
+
+  availability.upper_core.control:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的机芯控制许可。
+
+  availability.auxiliary.heating.core:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的按摩头加热控制许可。
+
+  availability.audio.control:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的音频控制许可。
+
+  availability.system.power:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的开关机动作许可。
+
+  availability.system.program:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的自动程序启动/停止许可。
+
+  availability.auxiliary.rollers.leg:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的腿部滚轮控制许可。
+
+  availability.auxiliary.rollers.foot:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的脚部滚轮控制许可。
+
+  availability.auxiliary.heating.leg:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的腿部加热控制许可。
+
+  availability.auxiliary.heating.foot:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的脚部加热控制许可。
+
+  availability.lighting.control:
+    value_type: bool
+    access: derived
+    exposure: customer_ui
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的氛围灯控制许可。
+
+  availability.side_panel.left:
+    value_type: bool
+    access: derived
+    exposure: service_only
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的左侧板维护动作许可。
+
+  availability.side_panel.right:
+    value_type: bool
+    access: derived
+    exposure: service_only
+    components: [status_indicator]
+    availability_policy: always
+    description: Runtime 计算的右侧板维护动作许可。
+
+  ranges.upper_core.intensity:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.upper_core
+    description: 椅型定义的机芯强度范围，含 min/max/step。
+
+  ranges.upper_core.speed:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.upper_core
+    description: 椅型定义的机芯速度范围，含 min/max/step。
+
+  ranges.auxiliary.rollers.leg.level:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.auxiliary.rollers.leg
+    description: 椅型定义的腿部滚轮强度范围。
+
+  ranges.auxiliary.rollers.foot.level:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.auxiliary.rollers.foot
+    description: 椅型定义的脚部滚轮强度范围。
+
+  ranges.auxiliary.heating.leg.level:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.auxiliary.heating.leg
+    description: 椅型定义的腿部加热档位范围。
+
+  ranges.auxiliary.heating.foot.level:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.auxiliary.heating.foot
+    description: 椅型定义的脚部加热档位范围。
+
+  ranges.audio.volume.channel_1:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.audio.volume.channel_1
+    description: 音频通道 1 音量范围。
+
+  ranges.audio.volume.channel_2:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.audio.volume.channel_2
+    description: 音频通道 2 音量范围。
+
+  ranges.audio.volume.channel_3:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.audio.volume.channel_3
+    description: 音频通道 3 音量范围。
+
+  ranges.audio.volume.channel_4:
+    value_type: range_uint
+    access: derived
+    exposure: customer_ui
+    components: [level_selector, slider]
+    availability_policy: capability.audio.volume.channel_4
+    description: 音频通道 4 音量范围。
+
+# action_id 是唯一可被 UI 请求的动作语义。编码、对象选择和应答方法只由 Profile 定义。
+actions:
+  system.power.set:
+    kind: set
+    exposure: customer_ui
+    target_key: system.power
+    arguments:
+      state: { value_type: enum, enum_values: [off, on, standby] }
+    confirmation_policy: state_match
+    confirmation_field: system.power.state
+    precondition: availability.system.power
+    description: 整机开关机请求。
+
+  system.program.start:
+    kind: trigger
+    exposure: customer_ui
+    target_key: system.program
+    arguments:
+      program_id: { value_type: uint16, catalog: program_catalog }
+    confirmation_policy: state_match
+    confirmation_field: system.active_program_id
+    precondition: availability.system.program
+    description: 启动自动程序。
+
+  system.program.stop:
+    kind: trigger
+    exposure: customer_ui
+    target_key: system.program
+    arguments: {}
+    confirmation_policy: state_match
+    confirmation_field: system.mode
+    precondition: availability.system.program
+    description: 停止当前自动程序。
+
+  upper_core.set_technique:
+    kind: set
+    exposure: customer_ui
+    target_key: upper_core.technique
+    arguments:
+      technique: { value_type: enum, catalog: technique_catalog }
+    confirmation_policy: state_match
+    confirmation_field: upper_core.technique
+    precondition: availability.upper_core.control
+    description: 设置机芯手法。
+
+  upper_core.set_intensity:
+    kind: set
+    exposure: customer_ui
+    target_key: upper_core.intensity
+    arguments:
+      level: { value_type: uint8, range_field: ranges.upper_core.intensity }
+    confirmation_policy: state_match
+    confirmation_field: upper_core.intensity
+    precondition: availability.upper_core.control
+    coalesce: keep_last
+    description: 设置机芯强度。
+
+  upper_core.set_speed:
+    kind: set
+    exposure: customer_ui
+    target_key: upper_core.speed
+    arguments:
+      level: { value_type: uint8, range_field: ranges.upper_core.speed }
+    confirmation_policy: state_match
+    confirmation_field: upper_core.speed
+    precondition: availability.upper_core.control
+    coalesce: keep_last
+    description: 设置机芯速度。
+
+  upper_core.set_area:
+    kind: set
+    exposure: customer_ui
+    target_key: upper_core.area
+    arguments:
+      area: { value_type: enum, enum_values: [full, upper, middle, lower, profile_defined] }
+    confirmation_policy: state_match
+    confirmation_field: upper_core.area
+    precondition: availability.upper_core.control
+    description: 设置用户可见按摩区域。
+
+  upper_core.scan.trigger:
+    kind: trigger
+    exposure: customer_ui
+    target_key: upper_core.scan
+    arguments: {}
+    confirmation_policy: edge_event
+    confirmation_event: upper_core.scan.changed
+    precondition: availability.upper_core.control
+    description: 请求执行扫描或肩部检测。
+
+  posture.backrest.move:
+    kind: hold
+    exposure: customer_ui
+    target_key: posture.backrest.motion
+    arguments:
+      direction: { value_type: enum, enum_values: [up, down] }
+    paired_release_action: posture.backrest.release
+    max_hold_ms: profile_defined
+    confirmation_policy: state_match
+    confirmation_field: posture.backrest.motion_state
+    precondition: availability.posture.motion
+    description: 持续移动靠背；所有取消路径必须发送 release。
+
+  posture.backrest.release:
+    kind: release
+    exposure: customer_ui
+    target_key: posture.backrest.motion
+    arguments: {}
+    confirmation_policy: transport_ack_only
+    precondition: always
+    description: 解除靠背持续运动。
+
+  posture.legrest.move:
+    kind: hold
+    exposure: customer_ui
+    target_key: posture.legrest.motion
+    arguments:
+      direction: { value_type: enum, enum_values: [extend, retract] }
+    paired_release_action: posture.legrest.release
+    max_hold_ms: profile_defined
+    confirmation_policy: state_match
+    confirmation_field: posture.legrest.motion_state
+    precondition: availability.posture.motion
+    description: 持续移动小腿；所有取消路径必须发送 release。
+
+  posture.legrest.release:
+    kind: release
+    exposure: customer_ui
+    target_key: posture.legrest.motion
+    arguments: {}
+    confirmation_policy: transport_ack_only
+    precondition: always
+    description: 解除小腿持续运动。
+
+  posture.zero_gravity.trigger:
+    kind: trigger
+    exposure: customer_ui
+    target_key: posture.zero_gravity
+    arguments: {}
+    confirmation_policy: state_match
+    confirmation_field: posture.zero_gravity.state
+    precondition: availability.posture.motion
+    description: 请求进入或退出零重力，由 Profile 定义当前切换语义。
+
+  auxiliary.rollers.leg.set_level:
+    kind: set
+    exposure: customer_ui
+    target_key: auxiliary.rollers.leg.level
+    arguments:
+      level: { value_type: uint8, range_field: ranges.auxiliary.rollers.leg.level }
+    confirmation_policy: state_match
+    confirmation_field: auxiliary.rollers.leg.level
+    precondition: availability.auxiliary.rollers.leg
+    coalesce: keep_last
+    description: 设置腿部滚轮强度。
+
+  auxiliary.rollers.foot.set_level:
+    kind: set
+    exposure: customer_ui
+    target_key: auxiliary.rollers.foot.level
+    arguments:
+      level: { value_type: uint8, range_field: ranges.auxiliary.rollers.foot.level }
+    confirmation_policy: state_match
+    confirmation_field: auxiliary.rollers.foot.level
+    precondition: availability.auxiliary.rollers.foot
+    coalesce: keep_last
+    description: 设置脚部滚轮强度。
+
+  auxiliary.heating.core.set_state:
+    kind: set
+    exposure: customer_ui
+    target_key: auxiliary.heating.core
+    arguments:
+      state: { value_type: enum, enum_values: [off, on] }
+    confirmation_policy: state_match
+    confirmation_field: auxiliary.heating.core.state
+    precondition: availability.auxiliary.heating.core
+    description: 设置按摩头加热工作控制，不能以 IO 状态作为成功判定。
+
+  auxiliary.heating.leg.set_level:
+    kind: set
+    exposure: customer_ui
+    target_key: auxiliary.heating.leg.level
+    arguments:
+      level: { value_type: uint8, range_field: ranges.auxiliary.heating.leg.level }
+    confirmation_policy: state_match
+    confirmation_field: auxiliary.heating.leg.level
+    precondition: availability.auxiliary.heating.leg
+    coalesce: keep_last
+    description: 设置腿部加热档位。
+
+  auxiliary.heating.foot.set_level:
+    kind: set
+    exposure: customer_ui
+    target_key: auxiliary.heating.foot.level
+    arguments:
+      level: { value_type: uint8, range_field: ranges.auxiliary.heating.foot.level }
+    confirmation_policy: state_match
+    confirmation_field: auxiliary.heating.foot.level
+    precondition: availability.auxiliary.heating.foot
+    coalesce: keep_last
+    description: 设置脚部加热档位。
+
+  lighting.set_enabled:
+    kind: set
+    exposure: customer_ui
+    target_key: lighting.enabled
+    arguments:
+      enabled: { value_type: bool }
+    confirmation_policy: state_match
+    confirmation_field: lighting.enabled
+    precondition: availability.lighting.control
+    description: 设置氛围灯开关。
+
+  lighting.set_color:
+    kind: set
+    exposure: customer_ui
+    target_key: lighting.color
+    arguments:
+      color: { value_type: rgb888 }
+    confirmation_policy: state_match
+    confirmation_field: lighting.color
+    precondition: availability.lighting.control
+    coalesce: keep_last
+    description: 设置氛围灯颜色。
+
+  lighting.set_effect:
+    kind: set
+    exposure: customer_ui
+    target_key: lighting.effect
+    arguments:
+      effect: { value_type: enum, enum_values: [static, breathing, cycle, profile_defined] }
+    confirmation_policy: state_match
+    confirmation_field: lighting.effect
+    precondition: availability.lighting.control
+    description: 设置氛围灯效果。
+
+  audio.set_source:
+    kind: set
+    exposure: customer_ui
+    target_key: audio.source
+    arguments:
+      source: { value_type: enum, enum_values: [bluetooth, local_storage, aux, profile_defined] }
+    confirmation_policy: state_match
+    confirmation_field: audio.source
+    precondition: availability.audio.control
+    description: 切换音源。
+
+  audio.player.control:
+    kind: trigger
+    exposure: customer_ui
+    target_key: audio.player
+    arguments:
+      command: { value_type: enum, enum_values: [play, pause, stop, next, previous] }
+    confirmation_policy: edge_event
+    confirmation_event: audio.player.changed
+    precondition: availability.audio.control
+    description: 播放器控制。
+
+  audio.player.set_mode:
+    kind: set
+    exposure: customer_ui
+    target_key: audio.player.mode
+    arguments:
+      mode: { value_type: enum, enum_values: [sequence, repeat_one, repeat_all, shuffle, profile_defined] }
+    confirmation_policy: state_match
+    confirmation_field: audio.player.mode
+    precondition: availability.audio.control
+    description: 设置播放模式。
+
+  audio.volume.set_channel:
+    kind: set
+    exposure: customer_ui
+    target_key: audio.volume.channel
+    arguments:
+      channel: { value_type: uint8, enum_values: [1, 2, 3, 4] }
+      level: { value_type: uint8, range_selected_by_argument: channel }
+    confirmation_policy: state_match
+    confirmation_field_by_argument:
+      channel:
+        1: audio.volume.channel_1
+        2: audio.volume.channel_2
+        3: audio.volume.channel_3
+        4: audio.volume.channel_4
+    precondition: availability.audio.control
+    coalesce: keep_last_per_channel
+    description: 设置指定音频通道音量。
+
+  audio.bluetooth.pair:
+    kind: trigger
+    exposure: customer_ui
+    target_key: audio.bluetooth.pairing
+    arguments: {}
+    confirmation_policy: state_match
+    confirmation_field: audio.bluetooth.connection_state
+    precondition: availability.audio.control
+    description: 请求进入蓝牙配对状态；不向 UI 公开 PIN。
+
+  side_panel.left.move:
+    kind: hold
+    exposure: service_only
+    target_key: side_panel.left.motion
+    arguments:
+      direction: { value_type: enum, enum_values: [open, close] }
+    paired_release_action: side_panel.left.release
+    max_hold_ms: profile_defined
+    confirmation_policy: state_match
+    confirmation_field: side_panel.left.motion_state
+    precondition: availability.side_panel.left
+    description: 左侧板维护动作。
+
+  side_panel.left.release:
+    kind: release
+    exposure: service_only
+    target_key: side_panel.left.motion
+    arguments: {}
+    confirmation_policy: transport_ack_only
+    precondition: always
+    description: 解除左侧板持续运动。
+
+  side_panel.right.move:
+    kind: hold
+    exposure: service_only
+    target_key: side_panel.right.motion
+    arguments:
+      direction: { value_type: enum, enum_values: [open, close] }
+    paired_release_action: side_panel.right.release
+    max_hold_ms: profile_defined
+    confirmation_policy: state_match
+    confirmation_field: side_panel.right.motion_state
+    precondition: availability.side_panel.right
+    description: 右侧板维护动作。
+
+  side_panel.right.release:
+    kind: release
+    exposure: service_only
+    target_key: side_panel.right.motion
+    arguments: {}
+    confirmation_policy: transport_ack_only
+    precondition: always
+    description: 解除右侧板持续运动。
+
+# 事件是协议对象/Runtime 状态变化的语义通知。Bundle 只能订阅获准的事件，
+# 不能通过事件直接编码或发送协议命令。
+events:
+  fault.changed:
+    payload_type: fault_snapshot
+    exposure: customer_ui
+    description: 有效告警列表或最高严重度发生变化。
+
+  shortcut.received:
+    payload_type: shortcut_intent
+    exposure: service_only
+    description: 快捷键已由 Profile 解码为语义意图；若映射为控制请求，仍进入 CommandArbiter。
+
+  voice.intent_received:
+    payload_type: voice_intent
+    exposure: service_only
+    description: 主控语音已解码为语义意图；不得绕过安全检查。
+
+  upper_core.scan.changed:
+    payload_type: scan_state
+    exposure: customer_ui
+    description: 扫描状态发生边沿变化。
+
+  anti_pinching.changed:
+    payload_type: anti_pinching_snapshot
+    exposure: customer_ui
+    description: 防夹保护状态或区域变化。
+
+  audio.player.changed:
+    payload_type: audio_player_snapshot
+    exposure: customer_ui
+    description: 播放状态、曲目或播放模式发生变化。
+
+  ai.status.changed:
+    payload_type: ai_status_snapshot
+    exposure: customer_ui
+    description: AI 高层运行状态变化；不得包含 user_id。
+
+  protocol.diagnostic:
+    payload_type: protocol_diagnostic
+    exposure: service_only
+    description: 长度、枚举、校验或 Codec 异常；默认不包含敏感原始字段。
+
+# Object Catalog 用本分类选择/验证 Codec；具体 object_id、方向、长度和字节布局只在 Profile 中出现。
+object_families:
+  fault_alarm:
+    fields: [fault.active_codes, fault.highest_severity, fault.shutdown_required, fault.power_on_blocked, fault.motion_inhibit]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: 告警、故障和动作抑制来源。
+
+  shortcut_input:
+    fields: [shortcut.last_key, shortcut.key_stuck, shortcut.indicator_mask]
+    allowed_outputs: [ui_model_patch, external_intent, protocol_diagnostic]
+    description: 快捷按键输入与指示状态。
+
+  voice_control:
+    fields: [voice.language, voice.wake_word_id, voice.audio_delay_ms, voice.last_command_id, voice.last_broadcast_id]
+    allowed_outputs: [ui_model_patch, external_intent, protocol_diagnostic]
+    description: 主控语音配置、播报和语义意图。
+
+  upper_core_control:
+    fields: [upper_core.technique, upper_core.intensity, upper_core.speed, upper_core.area, upper_core.scan_state, upper_core.position_percent]
+    allowed_outputs: [ui_model_patch, runtime_config_patch, protocol_diagnostic]
+    description: 机芯控制、扫描和维护诊断。
+
+  upper_core_config:
+    fields: [ranges.upper_core.intensity, ranges.upper_core.speed]
+    allowed_outputs: [runtime_config_patch, protocol_diagnostic]
+    description: 机芯行程、补偿和范围等配置；底层标定参数不进入 customer_ui 字段。
+
+  lower_core_control:
+    fields: [lower_core.board_angle_deg, posture.legrest.position_percent, posture.legrest.motion_state, auxiliary.rollers.leg.level, auxiliary.rollers.foot.level, auxiliary.heating.leg.level, auxiliary.heating.foot.level, anti_pinching.active, anti_pinching.zone]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: 小腿、脚部、滚轮、加热和防夹高层语义。
+
+  lower_core_config:
+    fields: []
+    allowed_outputs: [runtime_config_patch, protocol_diagnostic]
+    description: 小腿硬件、闭环、计数和防夹标定配置，仅供 Profile/维护系统使用。
+
+  side_panel_control:
+    fields: [side_panel.left.motion_state, side_panel.right.motion_state, side_panel.left.position_percent, side_panel.right.position_percent]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: 侧板维护/诊断语义。
+
+  side_panel_config:
+    fields: []
+    allowed_outputs: [runtime_config_patch, protocol_diagnostic]
+    description: 侧板闭环、计数和行程标定配置。
+
+  core_heating:
+    fields: [auxiliary.heating.core.state, auxiliary.heating.core.temperature_left_c, auxiliary.heating.core.temperature_right_c]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: 按摩头加热工作控制和温度。
+
+  audio_amplifier:
+    fields: [audio.bluetooth.connection_state, audio.source, audio.player.state, audio.player.mode, audio.track.index, audio.track.count, audio.track.duration_ms, audio.track.position_ms, audio.volume.channel_1, audio.volume.channel_2, audio.volume.channel_3, audio.volume.channel_4, audio.bluetooth.name, audio.bluetooth.address, audio.bluetooth.pin]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: 蓝牙功放控制、状态和特殊信息；地址/PIN 属于敏感字段。
+
+  ai_module:
+    fields: [ai.runtime_state, ai.wifi_state, ai.voice_state, ai.interaction_language, ai.fault_flags, ai.software_version, ai.user_id]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: AI 模块状态、故障与版本；user_id 属于敏感字段。
+
+  common_control:
+    fields: [system.power.state, system.mode, system.remaining_time_s, system.active_program_id, posture.backrest.position_percent, posture.backrest.motion_state, posture.zero_gravity.state, lighting.enabled, lighting.color, lighting.effect]
+    allowed_outputs: [ui_model_patch, external_intent, protocol_diagnostic]
+    description: 通用按摩椅控制和系统状态。
+
+  aggregate_status:
+    fields: [system.power.state, system.mode, system.remaining_time_s, system.active_program_id, upper_core.technique, upper_core.intensity, upper_core.speed, upper_core.area, posture.backrest.position_percent, posture.legrest.position_percent, posture.zero_gravity.state, auxiliary.rollers.leg.level, auxiliary.rollers.foot.level, auxiliary.heating.leg.level, auxiliary.heating.foot.level, lighting.enabled, lighting.color, lighting.effect]
+    allowed_outputs: [ui_model_patch, protocol_diagnostic]
+    description: 分时、动态组合的汇总状态；Decoder 只提交当前对象中已验证的字段。
+
+validation_rules:
+  - Profile 写入或读取的每一个语义路径必须存在于 fields、actions 或 events。
+  - customer_ui Bundle 只能引用 exposure 为 customer_ui 的字段、动作和事件。
+  - service_only、factory_only、sensitive 路径必须被 Bundle 编译器拒绝；sensitive 路径还必须从默认日志、截图和导出诊断中剔除。
+  - read_with_action 字段引用的 action_id 必须存在，且 Action 的 confirmation_field 必须是已注册字段。
+  - Profile 只能在 capability、ranges、program_catalog、fault_catalog 和明确允许的 RuntimeConfigPatch 范围内扩展；不得借此改变协议映射或安全规则。
+  - Profile 的 Codec 对每个已输出字段必须完成类型、单位、范围和枚举校验后，才可形成 UiModelPatch。
+  - action 的参数范围必须由 Registry Schema 和 Profile Range 共同收紧；两者任一不通过即拒绝请求。
+  - 所有 hold Action 必须具有 paired_release_action；Runtime 的取消路径不可由 Bundle 覆盖。

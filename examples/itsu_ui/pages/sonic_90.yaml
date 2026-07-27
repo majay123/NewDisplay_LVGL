@@ -1,0 +1,263 @@
+page:
+  id: "sonic_90"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.sonic_90"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.mode.auto"
+      label: "text.empty"
+      layout:
+        x_percent: 3
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "auto_1"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.mode.manual"
+      label: "text.empty"
+      layout:
+        x_percent: 14
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "manual"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.mode.air"
+      label: "text.empty"
+      layout:
+        x_percent: 25
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "air_pressure"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.mode.sonic"
+      label: "text.empty"
+      layout:
+        x_percent: 36
+        y_percent: 1
+        width_percent: 11
+        height_percent: 8
+      navigate_to: "sonic_60"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.sonic.tab.1"
+      label: "text.empty"
+      layout:
+        x_percent: 3
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "sonic_60"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.sonic.tab.2"
+      label: "text.empty"
+      layout:
+        x_percent: 22
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "sonic_70"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.sonic.tab.3"
+      label: "text.empty"
+      layout:
+        x_percent: 41
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "sonic_80"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.sonic.tab.4"
+      label: "text.empty"
+      layout:
+        x_percent: 60
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "sonic_90"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.sonic.tab.5"
+      label: "text.empty"
+      layout:
+        x_percent: 79
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "sonic_100"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1025"
+      label: "text.empty"
+      layout:
+        x_percent: 9
+        y_percent: 38
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1025
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1026"
+      label: "text.empty"
+      layout:
+        x_percent: 29
+        y_percent: 38
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1026
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1027"
+      label: "text.empty"
+      layout:
+        x_percent: 49
+        y_percent: 38
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1027
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1028"
+      label: "text.empty"
+      layout:
+        x_percent: 69
+        y_percent: 38
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1028
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1029"
+      label: "text.empty"
+      layout:
+        x_percent: 9
+        y_percent: 54
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1029
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1030"
+      label: "text.empty"
+      layout:
+        x_percent: 29
+        y_percent: 54
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1030
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1031"
+      label: "text.empty"
+      layout:
+        x_percent: 49
+        y_percent: 54
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1031
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.program.1032"
+      label: "text.empty"
+      layout:
+        x_percent: 69
+        y_percent: 54
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1032
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "sonic_90.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

@@ -1,0 +1,100 @@
+page:
+  id: "selection"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.selection"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.muscle"
+      label: "text.empty"
+      layout:
+        x_percent: 35
+        y_percent: 26
+        width_percent: 14
+        height_percent: 20
+      navigate_to: "auto_status"
+      visual:
+        normal: "asset.selection.muscle.normal"
+        pressed: "asset.selection.muscle.pressed"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.music"
+      label: "text.empty"
+      layout:
+        x_percent: 50
+        y_percent: 26
+        width_percent: 14
+        height_percent: 20
+      navigate_to: "auto_status"
+      visual:
+        normal: "asset.selection.music.normal"
+        pressed: "asset.selection.music.pressed"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.sonic"
+      label: "text.empty"
+      layout:
+        x_percent: 35
+        y_percent: 48
+        width_percent: 14
+        height_percent: 20
+      navigate_to: "sonic_60"
+      visual:
+        normal: "asset.selection.sonic.normal"
+        pressed: "asset.selection.sonic.pressed"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.stretch"
+      label: "text.empty"
+      layout:
+        x_percent: 50
+        y_percent: 48
+        width_percent: 14
+        height_percent: 20
+      navigate_to: "auto_status"
+      visual:
+        normal: "asset.selection.stretch.normal"
+        pressed: "asset.selection.stretch.pressed"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "selection.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

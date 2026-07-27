@@ -1,0 +1,29 @@
+page:
+  id: status
+  display_profile: lcd_1024x600_landscape
+  title: text.status.title.en
+  requires:
+    fields:
+      - system.power.state
+      - availability.system.power
+    actions:
+      - system.power.set
+    components:
+      - toggle
+
+  children:
+    - type: toggle
+      id: status_power_switch
+      label: text.control.power.en
+      layout:
+        x_percent: 20
+        y_percent: 22
+        width_percent: 60
+        height_percent: 60
+      bind:
+        field: system.power.state
+      action:
+        id: system.power.set
+        arguments:
+          state: control.value
+      enabled_if: availability.system.power

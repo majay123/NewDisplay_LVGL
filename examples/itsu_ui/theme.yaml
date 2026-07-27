@@ -1,0 +1,10 @@
+theme:
+  colors:
+    background: "#121820"
+    surface: "#283443"
+    surface_disabled: "#1F262F"
+    foreground: "#E6EDF3"
+    primary: "#2CBE78"
+    pending: "#3CAAF5"
+    warning: "#EBB039"
+    error: "#DE4D4D"

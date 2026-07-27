@@ -1,0 +1,93 @@
+page:
+  id: home
+  display_profile: lcd_1024x600_landscape
+  title: text.app.title.en
+  requires:
+    fields:
+      - system.power.state
+      - availability.system.power
+      - upper_core.intensity
+      - ranges.upper_core.intensity
+      - availability.upper_core.control
+      - capability.posture.backrest
+      - availability.posture.motion
+      - posture.backrest.motion_state
+    actions:
+      - system.power.set
+      - upper_core.set_intensity
+      - posture.backrest.move
+      - posture.backrest.release
+    components:
+      - toggle
+      - level_selector
+      - motion_control
+
+  children:
+    - type: toggle
+      id: power_switch
+      label: text.control.power.en
+      layout:
+        x_percent: 4
+        y_percent: 20
+        width_percent: 28
+        height_percent: 64
+      bind:
+        field: system.power.state
+      action:
+        id: system.power.set
+        arguments:
+          state: control.value
+      enabled_if:
+        all:
+          - availability.system.power
+          - any:
+              - field_valid: system.power.state
+              - field_valid: availability.system.power
+
+    - type: level_selector
+      id: core_intensity
+      label: text.control.intensity.en
+      layout:
+        x_percent: 36
+        y_percent: 20
+        width_percent: 28
+        height_percent: 64
+      bind:
+        field: upper_core.intensity
+      action:
+        id: upper_core.set_intensity
+        arguments:
+          level: control.value
+      enabled_if:
+        all:
+          - availability.upper_core.control
+          - field_valid: upper_core.intensity
+          - equals:
+              field: system.power.state
+              value: on
+          - range:
+              field: upper_core.intensity
+              min: 0
+              max: 5
+
+    - type: motion_control
+      id: backrest_up
+      label: text.control.backrest.en
+      layout:
+        x_percent: 68
+        y_percent: 20
+        width_percent: 28
+        height_percent: 64
+      hold_action:
+        id: posture.backrest.move
+        arguments:
+          direction: up
+      release_action: posture.backrest.release
+      visible_if: capability.posture.backrest
+      enabled_if:
+        all:
+          - availability.posture.motion
+          - not:
+              equals:
+                field: posture.backrest.motion_state
+                value: fault

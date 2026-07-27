@@ -1,0 +1,77 @@
+page:
+  id: "home"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.home"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "home.selection"
+      label: "text.empty"
+      layout:
+        x_percent: 2
+        y_percent: 15
+        width_percent: 18
+        height_percent: 70
+      navigate_to: "selection"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "home.automatic"
+      label: "text.empty"
+      layout:
+        x_percent: 20
+        y_percent: 15
+        width_percent: 18
+        height_percent: 70
+      navigate_to: "auto_1"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "home.manual"
+      label: "text.empty"
+      layout:
+        x_percent: 38
+        y_percent: 15
+        width_percent: 18
+        height_percent: 70
+      navigate_to: "manual"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "home.air"
+      label: "text.empty"
+      layout:
+        x_percent: 56
+        y_percent: 15
+        width_percent: 18
+        height_percent: 70
+      navigate_to: "air_pressure"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "home.external"
+      label: "text.empty"
+      layout:
+        x_percent: 74
+        y_percent: 15
+        width_percent: 24
+        height_percent: 70
+      navigate_to: "external_device"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "home.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

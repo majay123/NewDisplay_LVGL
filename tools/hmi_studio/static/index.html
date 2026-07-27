@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>按摩椅 HMI Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">HMI</span><div><strong>按摩椅 HMI Studio</strong><small id="projectPath">正在加载工程…</small></div></div>
+    <div class="mode-switch"><button id="editMode" class="active">编辑</button><button id="previewMode">交互预览</button></div>
+    <div class="toolbar">
+      <button id="saveBtn">保存</button><button id="validateBtn">校验</button><button id="buildBtn" class="primary">生成 .uipkg</button>
+      <a id="downloadBundle" class="button disabled">下载 Bundle</a><a href="/api/download/project" class="button">导出工程</a>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="left-panel">
+      <section><div class="section-title"><span>页面</span><span><button id="projectSettings" title="工程与主题设置">⚙</button><button id="addPage" title="新增页面">＋</button></span></div><div id="pageList" class="tree"></div></section>
+      <section><div class="section-title"><span>组件</span></div><div id="toolbox" class="toolbox"></div></section>
+      <section class="resources-section"><div class="section-title"><span>资源</span><button id="addTextResource">＋文案</button></div><div id="resourceList" class="resource-list"></div><label class="upload">上传字体/图片<input id="resourceUpload" type="file"></label></section>
+    </aside>
+    <section class="center-panel">
+      <div class="canvas-toolbar"><span id="pageTitle">页面</span><span class="hint" id="modeHint">拖入组件；拖动定位；右下角缩放</span><label>缩放 <input id="zoom" type="range" min="45" max="100" value="75"><span id="zoomValue">75%</span></label></div>
+      <div class="canvas-viewport"><div id="canvas" class="canvas"><div id="canvasTitle" class="canvas-title"></div><div id="canvasWidgets"></div></div></div>
+      <div class="statusbar"><span id="selectionText">未选择组件</span><span>1024 × 600 · UI IR v4 · Mock only</span></div>
+    </section>
+    <aside class="right-panel">
+      <div class="tabs"><button data-tab="inspector" class="active">属性</button><button data-tab="mock">Mock</button><button data-tab="issues">输出</button></div>
+      <section id="inspectorTab" class="tab-content active"><div id="inspector" class="inspector empty">选择页面或组件后编辑属性</div></section>
+      <section id="mockTab" class="tab-content"><div class="mock-actions"><button id="mockDefaults">恢复默认</button><button id="mockAllAvailable">全部可用</button></div><div id="mockFields" class="mock-fields"></div></section>
+      <section id="issuesTab" class="tab-content"><pre id="issues">HMI Studio 已启动。</pre></section>
+    </aside>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+page:
+  id: "settings_av"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.settings_av"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.settings.tab.1"
+      label: "text.empty"
+      layout:
+        x_percent: 3
+        y_percent: 12
+        width_percent: 22
+        height_percent: 15
+      navigate_to: "settings_program"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.settings.tab.2"
+      label: "text.empty"
+      layout:
+        x_percent: 26
+        y_percent: 12
+        width_percent: 22
+        height_percent: 15
+      navigate_to: "settings_chair"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.settings.tab.3"
+      label: "text.empty"
+      layout:
+        x_percent: 49
+        y_percent: 12
+        width_percent: 22
+        height_percent: 15
+      navigate_to: "settings_language"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.settings.tab.4"
+      label: "text.empty"
+      layout:
+        x_percent: 72
+        y_percent: 12
+        width_percent: 22
+        height_percent: 15
+      navigate_to: "settings_av"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "settings_av.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

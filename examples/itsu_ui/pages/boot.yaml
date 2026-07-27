@@ -1,0 +1,22 @@
+page:
+  id: "boot"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.boot"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "boot.continue"
+      label: "text.empty"
+      layout:
+        x_percent: 0
+        y_percent: 0
+        width_percent: 100
+        height_percent: 100
+      navigate_to: "shoulder_detecting"

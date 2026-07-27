@@ -1,0 +1,19 @@
+resources:
+  - id: font.ui.primary
+    type: bitmap_font_v1
+    file: resources/stage_a_fixed_8x8.bdf
+  - id: text.app.title.en
+    type: text_utf8
+    file: resources/title_en.txt
+  - id: text.status.title.en
+    type: text_utf8
+    file: resources/status_title_en.txt
+  - id: text.control.power.en
+    type: text_utf8
+    file: resources/label_power_en.txt
+  - id: text.control.intensity.en
+    type: text_utf8
+    file: resources/label_intensity_en.txt
+  - id: text.control.backrest.en
+    type: text_utf8
+    file: resources/label_backrest_en.txt

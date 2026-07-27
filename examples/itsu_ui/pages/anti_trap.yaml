@@ -1,0 +1,55 @@
+page:
+  id: "anti_trap"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.anti_trap"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "anti_trap.continue"
+      label: "text.empty"
+      layout:
+        x_percent: 87
+        y_percent: 72
+        width_percent: 10
+        height_percent: 15
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "anti_trap.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "anti_trap.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "anti_trap.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

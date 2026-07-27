@@ -1,0 +1,137 @@
+resources:
+  -
+    id: "font.ui.primary"
+    type: "bitmap_font_v1"
+    file: "resources/stage_a_fixed_8x8.bdf"
+  -
+    id: "text.empty"
+    type: "text_utf8"
+    file: "resources/empty.txt"
+  -
+    id: "artwork.page.boot"
+    type: "binary_asset"
+    file: "resources/screens/01_boot.png"
+  -
+    id: "artwork.page.shoulder_detecting"
+    type: "binary_asset"
+    file: "resources/screens/02_shoulder_detecting.png"
+  -
+    id: "artwork.page.shoulder_adjust"
+    type: "binary_asset"
+    file: "resources/screens/03_shoulder_adjust.png"
+  -
+    id: "artwork.page.home"
+    type: "binary_asset"
+    file: "resources/screens/04_home.png"
+  -
+    id: "artwork.page.selection"
+    type: "binary_asset"
+    file: "resources/screens/05_selection.png"
+  -
+    id: "artwork.page.external_device"
+    type: "binary_asset"
+    file: "resources/screens/06_external_device.png"
+  -
+    id: "artwork.page.auto_1"
+    type: "binary_asset"
+    file: "resources/screens/07_auto_1.png"
+  -
+    id: "artwork.page.auto_2"
+    type: "binary_asset"
+    file: "resources/screens/08_auto_2.png"
+  -
+    id: "artwork.page.auto_3"
+    type: "binary_asset"
+    file: "resources/screens/09_auto_3.png"
+  -
+    id: "artwork.page.auto_4"
+    type: "binary_asset"
+    file: "resources/screens/10_auto_4.png"
+  -
+    id: "artwork.page.auto_5"
+    type: "binary_asset"
+    file: "resources/screens/11_auto_5.png"
+  -
+    id: "artwork.page.auto_status"
+    type: "binary_asset"
+    file: "resources/screens/12_auto_status.png"
+  -
+    id: "artwork.page.manual"
+    type: "binary_asset"
+    file: "resources/screens/13_manual.png"
+  -
+    id: "artwork.page.air_pressure"
+    type: "binary_asset"
+    file: "resources/screens/14_air_pressure.png"
+  -
+    id: "artwork.page.sonic_60"
+    type: "binary_asset"
+    file: "resources/screens/15_sonic_60.png"
+  -
+    id: "artwork.page.sonic_70"
+    type: "binary_asset"
+    file: "resources/screens/16_sonic_70.png"
+  -
+    id: "artwork.page.sonic_80"
+    type: "binary_asset"
+    file: "resources/screens/17_sonic_80.png"
+  -
+    id: "artwork.page.sonic_90"
+    type: "binary_asset"
+    file: "resources/screens/18_sonic_90.png"
+  -
+    id: "artwork.page.sonic_100"
+    type: "binary_asset"
+    file: "resources/screens/19_sonic_100.png"
+  -
+    id: "artwork.page.settings_program"
+    type: "binary_asset"
+    file: "resources/screens/20_settings_program.png"
+  -
+    id: "artwork.page.settings_chair"
+    type: "binary_asset"
+    file: "resources/screens/21_settings_chair.png"
+  -
+    id: "artwork.page.settings_language"
+    type: "binary_asset"
+    file: "resources/screens/22_settings_language.png"
+  -
+    id: "artwork.page.settings_av"
+    type: "binary_asset"
+    file: "resources/screens/23_settings_av.png"
+  -
+    id: "artwork.page.anti_trap"
+    type: "binary_asset"
+    file: "resources/screens/24_anti_trap.png"
+  -
+    id: "asset.selection.muscle.normal"
+    type: "binary_asset"
+    file: "resources/controls/selection_muscle_normal.png"
+  -
+    id: "asset.selection.muscle.pressed"
+    type: "binary_asset"
+    file: "resources/controls/selection_muscle_pressed.png"
+  -
+    id: "asset.selection.music.normal"
+    type: "binary_asset"
+    file: "resources/controls/selection_music_normal.png"
+  -
+    id: "asset.selection.music.pressed"
+    type: "binary_asset"
+    file: "resources/controls/selection_music_pressed.png"
+  -
+    id: "asset.selection.sonic.normal"
+    type: "binary_asset"
+    file: "resources/controls/selection_sonic_normal.png"
+  -
+    id: "asset.selection.sonic.pressed"
+    type: "binary_asset"
+    file: "resources/controls/selection_sonic_pressed.png"
+  -
+    id: "asset.selection.stretch.normal"
+    type: "binary_asset"
+    file: "resources/controls/selection_stretch_normal.png"
+  -
+    id: "asset.selection.stretch.pressed"
+    type: "binary_asset"
+    file: "resources/controls/selection_stretch_pressed.png"

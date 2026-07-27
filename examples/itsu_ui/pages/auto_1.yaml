@@ -1,0 +1,237 @@
+page:
+  id: "auto_1"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.auto_1"
+  swipe_navigation:
+    left: "auto_2"
+    right: "auto_5"
+    transition_ms: 260
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.mode.auto"
+      label: "text.empty"
+      layout:
+        x_percent: 3
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "auto_1"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.mode.manual"
+      label: "text.empty"
+      layout:
+        x_percent: 14
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "manual"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.mode.air"
+      label: "text.empty"
+      layout:
+        x_percent: 25
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "air_pressure"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.mode.sonic"
+      label: "text.empty"
+      layout:
+        x_percent: 36
+        y_percent: 1
+        width_percent: 11
+        height_percent: 8
+      navigate_to: "sonic_60"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.auto.tab.1"
+      label: "text.empty"
+      layout:
+        x_percent: 3
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "auto_1"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.auto.tab.2"
+      label: "text.empty"
+      layout:
+        x_percent: 22
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "auto_2"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.auto.tab.3"
+      label: "text.empty"
+      layout:
+        x_percent: 41
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "auto_3"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.auto.tab.4"
+      label: "text.empty"
+      layout:
+        x_percent: 60
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "auto_4"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.auto.tab.5"
+      label: "text.empty"
+      layout:
+        x_percent: 79
+        y_percent: 12
+        width_percent: 18
+        height_percent: 12
+      navigate_to: "auto_5"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.program.1"
+      label: "text.empty"
+      layout:
+        x_percent: 4
+        y_percent: 43
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 1
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.program.2"
+      label: "text.empty"
+      layout:
+        x_percent: 24
+        y_percent: 43
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 2
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.program.3"
+      label: "text.empty"
+      layout:
+        x_percent: 44
+        y_percent: 43
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 3
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.program.4"
+      label: "text.empty"
+      layout:
+        x_percent: 4
+        y_percent: 59
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 4
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.program.5"
+      label: "text.empty"
+      layout:
+        x_percent: 24
+        y_percent: 59
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 5
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.program.6"
+      label: "text.empty"
+      layout:
+        x_percent: 44
+        y_percent: 59
+        width_percent: 19
+        height_percent: 15
+      action:
+        id: "system.program.start"
+        arguments:
+          program_id: 6
+      navigate_to: "auto_status"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "auto_1.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

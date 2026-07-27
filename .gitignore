@@ -1,0 +1,49 @@
+# macOS 文件管理器缓存
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# 构建目录和构建产物
+/build/
+/out/
+/dist/
+/cmake-build-*/
+
+# CMake 生成文件
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# C/C++ 编译产物
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.d
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# 临时目录和日志
+/tmp/
+*.log
+*~
+
+# IDE 本地配置
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+
+# 本地环境配置
+.env
+.env.*
+!.env.example

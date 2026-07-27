@@ -1,0 +1,19 @@
+bundle:
+  customer_name: stage-a-demo
+  customer_id: 1145394737          # ASCII-like DEV1; development only
+  chair_profile_id: 1297040203     # ASCII-like MOCK; never a real chair model
+  chair_profile_revision_min: 1
+  chair_profile_revision_max: 1
+  display_profile: lcd_1024x600_landscape
+  display_profile_id: 1024600
+  runtime_abi_min: 4
+  runtime_abi_max: 4
+  bundle_sequence: 1
+
+resources: resources.yaml
+theme: theme.yaml
+font: font.ui.primary
+
+pages:
+  - pages/home.yaml
+  - pages/status.yaml

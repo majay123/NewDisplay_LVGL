@@ -1,0 +1,55 @@
+page:
+  id: "shoulder_detecting"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.shoulder_detecting"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_detecting.continue"
+      label: "text.empty"
+      layout:
+        x_percent: 0
+        y_percent: 10
+        width_percent: 100
+        height_percent: 77
+      navigate_to: "shoulder_adjust"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_detecting.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_detecting.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "boot"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "shoulder_detecting.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"

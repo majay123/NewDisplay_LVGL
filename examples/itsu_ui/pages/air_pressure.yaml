@@ -1,0 +1,88 @@
+page:
+  id: "air_pressure"
+  display_profile: "lcd_1024x600_landscape"
+  title: "text.empty"
+  reference_image: "artwork.page.air_pressure"
+  requires:
+    fields: []
+    actions: []
+    components: []
+    resources: []
+  children:
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.mode.auto"
+      label: "text.empty"
+      layout:
+        x_percent: 3
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "auto_1"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.mode.manual"
+      label: "text.empty"
+      layout:
+        x_percent: 14
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "manual"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.mode.air"
+      label: "text.empty"
+      layout:
+        x_percent: 25
+        y_percent: 1
+        width_percent: 10
+        height_percent: 8
+      navigate_to: "air_pressure"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.mode.sonic"
+      label: "text.empty"
+      layout:
+        x_percent: 36
+        y_percent: 1
+        width_percent: 11
+        height_percent: 8
+      navigate_to: "sonic_60"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.nav.home"
+      label: "text.empty"
+      layout:
+        x_percent: 7
+        y_percent: 87
+        width_percent: 18
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.nav.back"
+      label: "text.empty"
+      layout:
+        x_percent: 31
+        y_percent: 87
+        width_percent: 17
+        height_percent: 13
+      navigate_to: "home"
+    -
+      type: "icon"
+      variant: "hotspot"
+      id: "air_pressure.nav.settings"
+      label: "text.empty"
+      layout:
+        x_percent: 78
+        y_percent: 87
+        width_percent: 20
+        height_percent: 13
+      navigate_to: "settings_program"
